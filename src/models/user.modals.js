@@ -1,6 +1,7 @@
 import mongoose , {Schema} from "mongoose";
 import jwt from "jsonwebtoken";
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcrypt';
+// import { Video } from "./vedio.modal.js";
 
 const userSchema = new Schema({
     username :{
@@ -35,14 +36,16 @@ const userSchema = new Schema({
     },
     watchHistory: [
         {
-            type:Schema.type.ObjectId,
+            type:Schema.Types.ObjectId,
             ref: "Video"
         }
     ],
     password:{
         type:String,
         required: [true , "Password is required"],
-        refreshToken : { type: String}
+    },
+     refreshToken : { 
+        type: String
     }
 },
 {
@@ -51,10 +54,10 @@ const userSchema = new Schema({
 
 
 userSchema.pre("save" , async function (next) {
-    if(!this.isModified("password")) return next();
+    if(!this.isModified("password")) return ;
 
-    this.password = bcrypt.hash(this.password , 10)
-    next()
+    this.password = await bcrypt.hash(this.password , 10)
+    // next()
 })
 
 userSchema.methods.isPasswordCorrect = async function (password){
